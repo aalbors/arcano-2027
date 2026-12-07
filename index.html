@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e0f2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arcano 2027">
+<title>Arcano 2027 · La TarotiKa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500;1,600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, intimate, a working tool for Karina between chats
+   IDEA: a tarot card that turns over when the date goes in
+   PICTURE: the arcano card itself, large, with its Rider-Waite numeral
+   COLOUR and TYPE: night violet, gold line, cream text; Playfair italic + Montserrat
+   LAYOUT: inputs and card side by side, message to copy below, method at the foot */
+:root{color-scheme:dark;--bg:#1e0f2e;--bg2:#2a1640;--card:#3a1650;--gold:#d4a85a;--gold2:#c9a45c;--ink:#f6f0e6;--mute:#c8b8d8;--line:rgba(212,168,90,.35)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 80% 0%,#3a1650 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,.serif{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px)}
+button,input,textarea{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+header h1{margin:0;font-size:clamp(30px,4.5vw,44px);line-height:1.05;color:var(--ink)}
+header h1 b{color:var(--gold);font-weight:600}
+header p{margin:0;color:var(--mute);font-size:14px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:700px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:rgba(42,22,64,.75);border:1px solid var(--line);border-radius:14px;padding:22px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+input{width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:#1a0c28;color:var(--ink);padding:0 14px;font-size:18px}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.err{color:#ffb4a8;font-size:14px;min-height:20px;margin:8px 0 0}
+.calc{margin-top:14px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.calc b{color:var(--gold);font-weight:600}
+.cardbox{display:flex;justify-content:center}
+.tcard{width:min(300px,100%);aspect-ratio:3/5;border-radius:16px;border:1.5px solid var(--gold);background:linear-gradient(160deg,#4a1f68 0%,#2a1440 55%,#1e0f2e 100%);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 8px rgba(30,15,46,.6),inset 0 0 0 9px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:26px 18px;text-align:center;transition:transform .5s ease}
+.tcard.flip{animation:turn .6s ease}
+@keyframes turn{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.num{font-family:"Playfair Display",serif;font-size:28px;color:var(--gold);letter-spacing:.06em}
+.tcard svg{width:62%;height:auto}
+.name{font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(24px,3vw,30px);line-height:1.1;color:var(--ink)}
+.empty .name{color:var(--mute);font-size:20px}
+</style>
+<header>
+  <h1>Arcano <b>2027</b></h1>
+  <p>Calculadora de Kari · Rider-Waite</p>
+</header>
+
+<section class="main">
+  <div class="panel">
+    <div class="row">
+      <div><label for="dia">Día</label><input id="dia" inputmode="numeric" maxlength="2" placeholder="15" autocomplete="off"></div>
+      <div><label for="mes">Mes</label><input id="mes" inputmode="numeric" maxlength="2" placeholder="03" autocomplete="off"></div>
+    </div>
+    <label for="fecha">O pegá la fecha como te la mandaron</label>
+    <input id="fecha" placeholder="15/03 o 15-3-1980" autocomplete="off">
+    <p class="hint">Se usan solo el día y el mes; el año de nacimiento no hace falta.</p>
+    <div style="margin-top:16px">
+      <label for="nombre">Nombre (opcional, para el saludo)</label>
+      <input id="nombre" placeholder="Ana" autocomplete="off">
+    </div>
+    <p class="err" id="err"></p>
+    <p class="calc" id="calc">Escribí una fecha para ver la cuenta.</p>
+  </div>
+  <div class="cardbox">
+    <div class="tcard empty" id="tcard">
+      <div class="num" id="num">·</div>
+      <svg viewBox="0 0 100 120" aria-hidden="true">
+        <path d="M50 6 L54 16 L50 13 L46 16 Z" fill="#d4a85a"/>
+        <line x1="50" y1="18" x2="50" y2="58" stroke="#d4a85a" stroke-width="1.2"/>
+        <path d="M50 58 L60 74 L50 92 L40 74 Z" fill="#9b6fd6" stroke="#d4a85a" stroke-width="1.2"/>
+        <path d="M50 64 L55 74 L50 84 L45 74 Z" fill="#c9a8f0" opacity=".7"/>
+        <path d="M20 66 Q50 40 80 66" fill="none" stroke="#d4a85a" stroke-width="1" stroke-dasharray="2 4"/>
+        <ellipse cx="50" cy="108" rx="16" ry="7" fill="none" stroke="#d4a85a" stroke-width="1.2"/>
+        <circle cx="50" cy="108" r="3.5" fill="#9b6fd6"/>
+      </svg>
+      <div class="name" id="name">Tu arcano</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.msg{margin-top:clamp(24px,3vw,36px)}
+.msg h2{margin:0 0 10px;font-size:24px;color:var(--gold)}
+textarea{width:100%;min-height:300px;border-radius:12px;border:1px solid var(--line);background:#1a0c28;color:var(--ink);padding:16px;font-size:16px;line-height:1.55;resize:vertical}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--gold);color:#1e0f2e;font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.ok{color:var(--gold);font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<section class="msg">
+  <h2>Mensaje para mandar</h2>
+  <textarea id="txt" aria-label="Mensaje para copiar" placeholder="Cuando pongas una fecha, acá aparece el mensaje listo. Podés editarlo antes de copiar."></textarea>
+  <div class="bar">
+    <button class="btn" id="copy" type="button">Copiar mensaje</button>
+    <button class="btn alt" id="reset" type="button">Nueva fecha</button>
+    <span class="ok" id="ok" aria-live="polite"></span>
+  </div>
+  <p class="note">Las líneas sobre cada arcano son un texto de base escrito para arrancar: Kari puede cambiarlas en el mensaje antes de copiar.</p>
+</section>
+
+<style>
+.how{margin-top:clamp(28px,4vw,48px);border-top:1px solid var(--line);padding-top:20px;color:var(--mute);font-size:14px}
+.how h2{font-size:20px;color:var(--ink);margin:0 0 8px}
+.how ol{margin:0;padding-left:20px}
+</style>
+<section class="how">
+  <h2>Cómo se calcula</h2>
+  <ol>
+    <li>Se suman todos los dígitos del día, del mes y de 2027. Ejemplo, 15/03: 1+5+0+3+2+0+2+7 = 20.</li>
+    <li>Si el total pasa de 22, se suman sus dígitos (por ejemplo, 28 → 2+8 = 10).</li>
+    <li>El número es el arcano mayor del Rider-Waite. El 22 es El Loco (0).</li>
+  </ol>
+</section>
+
+</div>
+
+<script>
+{
+const A={
+1:["El Mago","I","Un año para empezar y poner en marcha tus ideas. Energía de iniciativa, talento y de usar los recursos que ya tenés."],
+2:["La Sacerdotisa","II","Un año para escuchar tu intuición y tu sabiduría interior. Energía de silencio, misterio y conocimiento profundo."],
+3:["La Emperatriz","III","Un año fértil para crear, cuidar lo que querés y disfrutar. Energía de abundancia, belleza y de darle forma a tus proyectos."],
+4:["El Emperador","IV","Un año para ordenar, poner bases firmes y tomar las riendas. Energía de estructura, decisión y constancia."],
+5:["El Hierofante","V","Un año para aprender, buscar guía y conectar con lo que tiene sentido para vos. Energía de enseñanza, valores y pertenencia."],
+6:["Los Enamorados","VI","Un año de elecciones que salen del corazón. Energía de vínculos, armonía y de elegir en coherencia con lo que sentís."],
+7:["El Carro","VII","Un año de avance y movimiento. Energía de dirección, voluntad y de ir hacia donde querés llegar."],
+8:["La Fuerza","VIII","Un año para confiar en tu fuerza interior. Energía de paciencia, coraje sereno y de tu propio poder."],
+9:["El Ermitaño","IX","Un año para mirar hacia adentro y escuchar tu propia voz. Energía de introspección, sabiduría y búsqueda de lo esencial."],
+10:["La Rueda de la Fortuna","X","Un año de giros y nuevos ciclos. Energía de cambio, oportunidades y de fluir con lo que llega."],
+11:["La Justicia","XI","Un año para poner las cosas en equilibrio. Energía de claridad, decisiones justas y de cosechar lo que sembraste."],
+12:["El Colgado","XII","Un año para mirar las cosas desde otro lugar. Energía de pausa consciente, entrega y nuevas perspectivas."],
+13:["La Muerte","XIII","Un año de cierre y renovación profunda. Energía de transformación: soltar lo que ya cumplió su ciclo para que nazca lo nuevo."],
+14:["La Templanza","XIV","Un año para encontrar tu punto medio. Energía de calma, equilibrio y de integrar las distintas partes de tu vida."],
+15:["El Diablo","XV","Un año para reconocer tus deseos y tu poder personal. Energía intensa y magnética, que invita a soltar lo que ya no elegís."],
+16:["La Torre","XVI","Un año de cambios que despejan el camino. Energía de liberación, verdad y de reconstruir sobre bases más auténticas."],
+17:["La Estrella","XVII","Un año de esperanza e inspiración. Energía de renovación, fe en vos y de conectar con tus sueños."],
+18:["La Luna","XVIII","Un año para escuchar tu intuición. Energía de sensibilidad, imaginación y de explorar lo que todavía no se ve del todo."],
+19:["El Sol","XIX","Un año luminoso. Energía de alegría, claridad y de mostrarte tal como sos."],
+20:["El Juicio","XX","Un año de despertar y de nuevos llamados. Energía de renacimiento, de escuchar tu propósito y dar un paso adelante."],
+21:["El Mundo","XXI","Un año de logros y plenitud. Energía de cierre de etapas, integración y de celebrar lo recorrido."],
+22:["El Loco","0","Un año para animarte a lo nuevo. Energía de libertad, frescura y de empezar caminos con confianza."]
+};
+const $=id=>document.getElementById(id);
+const dia=$("dia"),mes=$("mes"),fecha=$("fecha"),nombre=$("nombre"),txt=$("txt");
+const digits=s=>String(s).split("").reduce((a,c)=>a+(+c||0),0);
+function arcano(d,m){
+  const parts=[...String(d).padStart(2,"0"),...String(m).padStart(2,"0"),..."2027"].map(Number);
+  let t=parts.reduce((a,b)=>a+b,0);const steps=[parts.join("+")+" = "+t];
+  while(t>22){const n=digits(t);steps.push(String(t).split("").join("+")+" = "+n);t=n;}
+  return {n:t,steps};
+}
+function valid(d,m){if(!(m>=1&&m<=12)||!(d>=1))return false;const max=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];return d<=max;}
+let last=0;
+function render(){
+  const d=parseInt(dia.value,10),m=parseInt(mes.value,10);
+  $("err").textContent="";
+  if(!dia.value&&!mes.value){clear();return;}
+  if(!valid(d,m)){$("err").textContent=dia.value&&mes.value?"Esa fecha no existe. Revisá día y mes.":"";clear(true);return;}
+  const r=arcano(d,m),a=A[r.n];
+  $("calc").innerHTML="";
+  const lab=document.createElement("span");lab.textContent="Cuenta: "+r.steps.join("  →  ")+"  →  ";
+  const res=document.createElement("b");res.textContent=a[0];
+  $("calc").append(lab,res);
+  const card=$("tcard");card.classList.remove("empty");
+  $("num").textContent=a[1];$("name").textContent=a[0];
+  if(last!==r.n){card.classList.remove("flip");void card.offsetWidth;card.classList.add("flip");last=r.n;}
+  const n=nombre.value.trim();
+  txt.value=(n?"¡Hola "+n+"! ":"")+"¡Tu arcano 2027 es "+a[0]+"! ✨\n\n"+a[2]+"\n\nSi querés profundizar, hago la sesión Cierre de Ciclo 2026: tarot express sobre qué soltar y qué trae tu 2027, medición con biómetro y armonización con péndulo. Te llega en audio en 48 horas.\n\nEl valor es $35.000 e incluye un 20% de descuento en tu limpieza de enero. Solo necesito tu nombre completo y tu fecha de nacimiento. ¿Te reservo un lugar?";
+}
+function clear(keep){$("calc").textContent="Escribí una fecha para ver la cuenta.";$("tcard").classList.add("empty");$("num").textContent="·";$("name").textContent="Tu arcano";if(!keep)txt.value="";last=0;}
+fecha.addEventListener("input",()=>{const m=fecha.value.match(/(\d{1,2})\s*[\/\-\.\s]\s*(\d{1,2})/);if(m){dia.value=m[1];mes.value=m[2];render();}});
+[dia,mes,nombre].forEach(el=>el.addEventListener("input",render));
+$("copy").addEventListener("click",async()=>{
+  if(!txt.value){$("ok").textContent="Primero poné una fecha.";return;}
+  try{await navigator.clipboard.writeText(txt.value);$("ok").textContent="Copiado ✓";}
+  catch(e){txt.focus();txt.select();$("ok").textContent="Seleccionado: copialo con Ctrl+C";}
+  setTimeout(()=>{$("ok").textContent=""},2500);
+});
+$("reset").addEventListener("click",()=>{dia.value="";mes.value="";fecha.value="";nombre.value="";$("err").textContent="";clear();dia.focus();});
+}
+</script>
+</body>
+</html>
